@@ -119,6 +119,8 @@ public class MainActivity extends Activity {
         foot.setText("© MaskedOps 2026");
         foot.setTextColor(Color.parseColor("#64748B"));
         foot.setGravity(Gravity.CENTER);
+        foot.setCompoundDrawablesWithIntrinsicBounds(0, R.drawable.black_ninja, 0, 0);
+        foot.setCompoundDrawablePadding(dp(6));
         foot.setPadding(0, dp(32), 0, 0);
         box.addView(foot);
 
