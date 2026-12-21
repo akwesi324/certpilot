@@ -1,5 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import { getVercelOidcToken } from "@vercel/oidc";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getDomain, getExam } from "@/lib/exams";
@@ -11,6 +13,7 @@ import { contentHash, OPTION_KEYS } from "@/lib/questions";
  */
 
 export const MODEL = "claude-opus-5-5";
+const GATEWAY_MODEL = "anthropic/claude-opus-5.5"; // the same model, under AI Gateway's name
 export const MAX_PER_REQUEST = 15;
 /** Stop generating for a domain once it holds this many active questions. */
 export const DOMAIN_CAP = Number(process.env.QUESTIONS_PER_DOMAIN_CAP || 300);
@@ -49,12 +52,30 @@ Rules:
 - Only use facts you are certain of; if a topic would need a figure you are unsure of, ask about something else in that topic.
 - Plain text only, no markdown.`;
 
-function client() {
-  if (!process.env.ANTHROPIC_API_KEY) {
-    throw new GenerateError("Question generation is not configured: set ANTHROPIC_API_KEY in the environment.", 503);
+/** With no Claude key of its own, a Vercel deployment uses AI Gateway, which knows it by its identity token. */
+export const generatorReady = () => Boolean(process.env.ANTHROPIC_API_KEY || process.env.VERCEL);
+
+async function ask(prompt: string) {
+  const request = {
+    max_tokens: 16000,
+    system: [{ type: "text" as const, text: SYSTEM, cache_control: { type: "ephemeral" as const } }],
+    messages: [{ role: "user" as const, content: prompt }],
+  };
+  if (process.env.ANTHROPIC_API_KEY) {
+    return new Anthropic().beta.messages.parse({
+      ...request,
+      model: MODEL,
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default", // if a cyber topic is declined, it is retried on the recommended model
+      output_config: { effort: "medium", format: betaZodOutputFormat(GeneratedSchema) },
+    });
   }
-  return new Anthropic();
+  if (!process.env.VERCEL) throw new GenerateError("Question generation is not configured: set ANTHROPIC_API_KEY in the environment.", 503);
+  const gateway = new Anthropic({ apiKey: null, authToken: await getVercelOidcToken(), baseURL: "https://ai-gateway.vercel.sh" });
+  return gateway.messages.parse({ ...request, model: GATEWAY_MODEL, output_config: { effort: "medium", format: zodOutputFormat(GeneratedSchema) } });
 }
+
+const NO_CREDIT = "Claude credit is not switched on. Add a card under AI Gateway in the Vercel dashboard (it includes free monthly credit), or set ANTHROPIC_API_KEY.";
 
 function check(q: Generated, topics: string[]): string | null {
   if (q.stem.trim().length < 20) return "stem too short";
@@ -105,16 +126,10 @@ export async function generateQuestions(req: GenerateRequest) {
 
   let response;
   try {
-    response = await client().beta.messages.parse({
-      model: MODEL,
-      max_tokens: 16000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default", // if a cyber topic is declined, it is retried on the recommended model
-      output_config: { effort: "medium", format: betaZodOutputFormat(GeneratedSchema) },
-      system: [{ type: "text", text: SYSTEM, cache_control: { type: "ephemeral" } }],
-      messages: [{ role: "user", content: prompt }],
-    });
+    response = await ask(prompt);
   } catch (e) {
+    if (e instanceof GenerateError) throw e;
+    if (e instanceof Anthropic.APIError && (e.status === 402 || /customer_verification_required|insufficient/.test(e.message))) throw new GenerateError(NO_CREDIT, 503);
     if (e instanceof Anthropic.AuthenticationError) throw new GenerateError("The Claude API key was rejected.", 503);
     if (e instanceof Anthropic.RateLimitError) throw new GenerateError("The Claude API rate limit was reached. Try again in a minute.", 429);
     if (e instanceof Anthropic.APIError) throw new GenerateError(`The Claude API returned an error (${e.status}).`, 502);

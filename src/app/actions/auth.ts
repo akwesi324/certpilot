@@ -7,6 +7,7 @@ import { z } from "zod";
 import { signIn, signOut } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { clientIp, lockedUntil, recordFailure } from "@/lib/throttle";
+import { SIGNUP_CLOSED, invited } from "@/lib/signup";
 import { passwordField } from "@/lib/validation";
 
 export type FormState = { error?: string; ok?: number } | undefined;
@@ -21,6 +22,7 @@ const MAX_SIGNUPS_PER_IP = 10; // per hour
 const HOUR = 60 * 60 * 1000;
 
 export async function register(_prev: FormState, formData: FormData): Promise<FormState> {
+  if (!invited(formData.get("code"))) return { error: SIGNUP_CLOSED };
   const parsed = registerSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
@@ -30,7 +32,9 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
   const { name, email, password } = parsed.data;
   if (await prisma.user.findUnique({ where: { email } })) return { error: "An account with that email already exists" };
 
-  await prisma.user.create({ data: { name, email, passwordHash: await bcrypt.hash(password, 12) } });
+  // Sign-up needs the owner's code, so the first account is the owner's: it may generate questions.
+  const isAdmin = (await prisma.user.count()) === 0;
+  await prisma.user.create({ data: { name, email, passwordHash: await bcrypt.hash(password, 12), isAdmin } });
   await recordFailure(ipKey, MAX_SIGNUPS_PER_IP, HOUR); // counts sign-ups, not failures
 
   // New users pick the exam they are preparing for first.

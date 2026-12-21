@@ -30,6 +30,7 @@ model User {
   passwordHash String
   targetExamId String? // exam the user is preparing for (see src/lib/exams.ts)
   examDate     DateTime? @db.Date
+  isAdmin      Boolean   @default(false) // may generate questions; true for the first account
   institution  String? // training provider / school, used to pick video material
   createdAt    DateTime  @default(now())
 

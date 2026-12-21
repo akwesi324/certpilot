@@ -40,11 +40,11 @@ const check = (n, ok, d = '') => results.push([ok ? 'PASS' : 'FAIL', n, d]);
     await cdp('Page.navigate', { url: `${BASE}/` });
     await waitFor(`document.body.innerText.includes('study partner')`, 'landing');
     await shot('1-landing');
-    check('landing page + copyright', await ev(`document.body.innerText.includes('MaskedOps')`));
+    check('landing page + copyright', await ev(`document.body.innerText.includes('Masked Group')`));
 
     await cdp('Page.navigate', { url: `${BASE}/register` });
     await waitFor(`!!document.querySelector('input[name=name]')`, 'register form'); await sleep(2500);
-    await setVal('input[name=name]', 'Ama Mensah'); await setVal('input[name=email]', email); await setVal('input[name=password]', 'correct horse 1');
+    await setVal('input[name=code]', process.env.SIGNUP_CODE || ''); await setVal('input[name=name]', 'Ama Mensah'); await setVal('input[name=email]', email); await setVal('input[name=password]', 'correct horse 1');
     await click('Create account');
     await waitFor(`location.pathname === '/setup'`, 'setup after register');
     await sleep(2000);

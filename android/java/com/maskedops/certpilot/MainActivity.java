@@ -116,7 +116,7 @@ public class MainActivity extends Activity {
         box.addView(go, lp);
 
         TextView foot = new TextView(this);
-        foot.setText("© MaskedOps 2026");
+        foot.setText("© Masked Group 2026");
         foot.setTextColor(Color.parseColor("#64748B"));
         foot.setGravity(Gravity.CENTER);
         foot.setCompoundDrawablesWithIntrinsicBounds(0, R.drawable.black_ninja, 0, 0);

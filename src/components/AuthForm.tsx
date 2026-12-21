@@ -13,9 +13,15 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       <div>
         <h1 className="text-xl font-bold text-slate-900 dark:text-white">{isLogin ? "Welcome back" : "Create your account"}</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          {isLogin ? "Sign in to continue studying." : "Start practising for your certification."}
+          {isLogin ? "Sign in to continue studying." : "Sign-up is by invitation. Enter the code you were given."}
         </p>
       </div>
+      {!isLogin && (
+        <label className="block space-y-1">
+          <span className={label}>Invitation code</span>
+          <input name="code" required autoComplete="off" spellCheck={false} className={input} />
+        </label>
+      )}
       {!isLogin && (
         <label className="block space-y-1">
           <span className={label}>Name</span>
@@ -35,9 +41,9 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         {pending ? "Please wait..." : isLogin ? "Sign in" : "Create account"}
       </button>
       <p className="text-center text-sm text-slate-500 dark:text-slate-400">
-        {isLogin ? "New here? " : "Already have an account? "}
+        {isLogin ? "Invited? " : "Already have an account? "}
         <Link href={isLogin ? "/register" : "/login"} className="font-semibold text-violet-600 hover:underline dark:text-violet-400">
-          {isLogin ? "Create an account" : "Sign in"}
+          {isLogin ? "Use your code" : "Sign in"}
         </Link>
       </p>
     </form>

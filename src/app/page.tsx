@@ -38,8 +38,7 @@ export default async function Home() {
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4">
         <Logo />
         <div className="flex gap-2">
-          <Link href="/login" className={btnSecondary}>Sign in</Link>
-          <Link href="/register" className={btnPrimary}>Get started</Link>
+          <Link href="/login" className={btnPrimary}>Sign in</Link>
         </div>
       </header>
 
@@ -54,8 +53,8 @@ export default async function Home() {
             Tell CertPilot which exam you are preparing for. Practise each domain, understand every answer, and sit full simulations under real exam conditions until you are consistently passing.
           </p>
           <div className="mt-8 flex justify-center gap-3">
-            <Link href="/register" className={`${btnPrimary} px-6 py-3 text-base`}>Start preparing</Link>
-            <Link href="/login" className={`${btnSecondary} px-6 py-3 text-base`}>I have an account</Link>
+            <Link href="/login" className={`${btnPrimary} px-6 py-3 text-base`}>Sign in</Link>
+            <Link href="/register" className={`${btnSecondary} px-6 py-3 text-base`}>I have an invitation</Link>
           </div>
         </section>
 

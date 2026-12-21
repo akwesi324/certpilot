@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import GenerateForm from "@/components/GenerateForm";
 import { isAdmin } from "@/lib/admin";
-import { DOMAIN_CAP, MAX_PER_REQUEST } from "@/lib/generate";
+import { DOMAIN_CAP, MAX_PER_REQUEST, generatorReady } from "@/lib/generate";
 import { examsByVendor } from "@/lib/exams";
 import { prisma } from "@/lib/prisma";
 import { requireUserId } from "@/lib/session";
@@ -20,7 +20,7 @@ export default async function GeneratePage() {
         </p>
       </div>
       <GenerateForm
-        configured={Boolean(process.env.ANTHROPIC_API_KEY)}
+        configured={generatorReady()}
         maxPerRequest={MAX_PER_REQUEST}
         exams={examsByVendor().flatMap(({ exams }) => exams).map((e) => ({
           id: e.id,

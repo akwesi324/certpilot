@@ -225,4 +225,4 @@ This drives a real browser through sign-up, exam setup, a practice set, a timed 
 
 ---
 
-<img src="public/black-ninja.svg" alt="" width="44" align="middle"> &copy; MaskedOps 2026
+<img src="public/black-ninja.svg" alt="" width="44" align="middle"> &copy; Masked Group 2026
