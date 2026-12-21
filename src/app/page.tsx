@@ -3,8 +3,10 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import Footer from "@/components/Footer";
 import Logo from "@/components/Logo";
+import Stage from "@/components/Stage";
 import { CATEGORY, EXAMS, PASS_MARK, examsByVendor } from "@/lib/exams";
-import { btnPrimary, btnSecondary, card } from "@/lib/ui";
+import { card } from "@/lib/ui";
+import "./hero.css";
 
 export const dynamic = "force-dynamic";
 
@@ -21,42 +23,24 @@ export default async function Home() {
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden">
-      {/* Background Gradient Mesh Aura */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 -z-10 -translate-x-1/2 transform-gpu overflow-hidden blur-3xl"
-      >
-        <div
-          className="h-[44rem] w-[70rem] bg-gradient-to-tr from-purple-500/25 via-violet-500/20 to-indigo-400/25 opacity-70 dark:opacity-40"
-          style={{
-            clipPath:
-              "polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)",
-          }}
-        />
-      </div>
-
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-4">
-        <Logo />
-        <div className="flex gap-2">
-          <Link href="/login" className={btnPrimary}>Sign in</Link>
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4">
-        <section className="py-14 text-center sm:py-20">
-          <h1 className="mx-auto max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-            <span className="bg-gradient-to-r from-slate-900 via-violet-950 to-violet-800 bg-clip-text text-transparent dark:from-white dark:via-slate-100 dark:to-violet-300">
-              Your study partner for cybersecurity certifications
-            </span>
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600 dark:text-slate-300">
-            Tell CertPilot which exam you are preparing for. Practise each domain, understand every answer, and sit full simulations under real exam conditions until you are consistently passing.
-          </p>
-          <div className="mt-8 flex justify-center gap-3">
-            <Link href="/login" className={`${btnPrimary} px-6 py-3 text-base`}>Sign in</Link>
-            <Link href="/register" className={`${btnSecondary} px-6 py-3 text-base`}>I have an invitation</Link>
+      <section className="stage">
+        <p className="word" aria-hidden="true">PASS</p>
+        <Stage className="thing" />
+        <header className="bar"><Logo /><Link href="/login" className="go alt">Sign in</Link></header>
+        <div className="foot">
+          <div>
+            <h1>Your study partner for cybersecurity certifications</h1>
+            <p>Practise each domain, understand every answer, and sit full simulations until you are passing every time.</p>
+            <div className="acts"><Link href="/login" className="go">Sign in to study</Link><Link href="/register" className="go alt">I have an invitation</Link></div>
           </div>
-        </section>
+          <div className="gauge">
+            <svg viewBox="0 0 148 148" aria-hidden="true"><circle cx="74" cy="74" r="66" fill="none" stroke="#ffffff30" strokeWidth="9" /><circle cx="74" cy="74" r="66" fill="none" stroke="#ffd27a" strokeWidth="9" strokeLinecap="round" pathLength="100" strokeDasharray={`${PASS_MARK} 100`} transform="rotate(-90 74 74)" /></svg>
+            <b>{PASS_MARK}%</b><small>the mark we hold you to, in {EXAMS.length} exams</small>
+          </div>
+        </div>
+      </section>
+
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-16">
 
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map((f) => (
