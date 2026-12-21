@@ -79,15 +79,15 @@ const check = (n, ok, d = '') => results.push([ok ? 'PASS' : 'FAIL', n, d]);
     check('practice score matches answers', score === `${correct * 10}%`, `UI ${score}, counted ${correct}/10`);
     await shot('5-results');
 
-    // Simulation: bank has 25 Security+ questions -> shortened, time scaled: 25/90 * 90 min = 25 min
+    // Simulation: bank has 54 Security+ questions -> shortened, time scaled: 54/90 * 90 min = 54 min
     await cdp('Page.navigate', { url: `${BASE}/exams/secplus` });
     await waitFor(`document.body.innerText.includes('Exam simulation')`, 'exam page'); await sleep(2000);
     await click('Start simulation');
-    await waitFor(`location.pathname.startsWith('/test/') && document.body.innerText.includes('of 25')`, 'simulation start');
+    await waitFor(`location.pathname.startsWith('/test/') && document.body.innerText.includes('of 54')`, 'simulation start');
     const simId = await ev(`location.pathname.split('/')[2]`);
     await sleep(1500);
     const clock = await ev(`[...document.querySelectorAll('span')].map(s => s.textContent).find(t => /^\\d+:\\d\\d$/.test(t))`);
-    check('simulation: 25 questions, ~25 min timer', /^2[45]:\d\d$/.test(clock || ''), clock);
+    check('simulation: 54 questions, ~54 min timer', /^5[34]:\d\d$/.test(clock || ''), clock);
     await ev(`document.querySelectorAll('[role=radio]')[0].click()`); await sleep(800);
     check('simulation: no answer revealed after choosing', await ev(`!/Correct\\.|Not quite/.test(document.body.innerText)`));
     await click('Flag for review'); await sleep(500);

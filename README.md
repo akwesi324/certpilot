@@ -1,5 +1,7 @@
 # CertPilot
 
+**Live:** https://certpilot-opal.vercel.app
+
 A study partner for cybersecurity certification exams. Pick the exam you are preparing for, practise each domain with explanations for every answer, and sit full timed simulations under real exam conditions until you are consistently scoring above the **80% pass mark**.
 
 ## Exams
