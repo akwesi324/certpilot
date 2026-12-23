@@ -35,7 +35,7 @@ const CSS = `
 
 let open = null;
 /** The first match that is actually on screen (apps often render a link twice: desktop bar and phone bar). */
-const find = sel => { if (!sel) return null; for (const e of document.querySelectorAll(sel)) { const r = e.getBoundingClientRect(); if (r.width && r.height) return e; } return null; };
+const find = sel => { if (!sel) return null; for (const e of document.querySelectorAll(sel)) { const r = e.getBoundingClientRect(); if (r.width && r.height && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility !== 'hidden') return e; } return null; };
 
 /** Any button can reopen the guide: window.dispatchEvent(new Event('masked-guide:replay')). */
 export function startGuide({ id, steps, accent = '#222', onAccent = '#fff', force = false }) {
